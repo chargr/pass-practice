@@ -200,7 +200,24 @@ func main() {
 		},
 	}
 
-	root.AddCommand(add, list, practice, del)
+	rename := &cobra.Command{
+		Use:   "rename <uuid|label> <new label>",
+		Short: "rename label of existing entry",
+		Args:  cobra.ExactArgs(2),
+		Run: func(cmd *cobra.Command, args []string) {
+			val := args[0]
+			label := args[1]
+			hash := vault.Find(val)
+			if hash == nil {
+				fmt.Println(val, "not found")
+				os.Exit(1)
+			}
+			hash.Label = label
+			_ = vault.Save(vaultpath)
+		},
+	}
+
+	root.AddCommand(add, list, practice, del, rename)
 	// run a default practice if no commands
 	root.Run = practice.Run
 	err = root.Execute()
